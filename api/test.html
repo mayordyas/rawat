@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>API Tester - Sistem Klinik</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        h1 {
+            color: #fff;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 32px;
+        }
+        
+        .card {
+            background: #fff;
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.2);
+        }
+        
+        .card h2 {
+            color: #1f2937;
+            margin-bottom: 16px;
+            font-size: 20px;
+            border-bottom: 2px solid #e5e7eb;
+            padding-bottom: 8px;
+        }
+        
+        .btn-group {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 16px;
+        }
+        
+        button {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-primary {
+            background: #3b82f6;
+            color: #fff;
+        }
+        
+        .btn-primary:hover {
+            background: #2563eb;
+            transform: translateY(-2px);
+        }
+        
+        .btn-success {
+            background: #10b981;
+            color: #fff;
+        }
+        
+        .btn-success:hover {
+            background: #059669;
+            transform: translateY(-2px);
+        }
+        
+        .btn-warning {
+            background: #f59e0b;
+            color: #fff;
+        }
+        
+        .btn-warning:hover {
+            background: #d97706;
+            transform: translateY(-2px);
+        }
+        
+        .btn-danger {
+            background: #ef4444;
+            color: #fff;
+        }
+        
+        .btn-danger:hover {
+            background: #dc2626;
+            transform: translateY(-2px);
+        }
+        
+        .response {
+            background: #1f2937;
+            color: #10b981;
+            padding: 16px;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            overflow-x: auto;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        
+        .loading {
+            color: #f59e0b;
+        }
+        
+        .error {
+            color: #ef4444;
+        }
+        
+        .input-group {
+            margin-bottom: 16px;
+        }
+        
+        .input-group label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: 600;
+            color: #374151;
+        }
+        
+        .input-group input,
+        .input-group textarea {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #e5e7eb;
+            border-radius: 6px;
+            font-size: 14px;
+            font-family: inherit;
+        }
+        
+        .input-group textarea {
+            min-height: 100px;
+            font-family: 'Courier New', monospace;
+        }
+        
+        .input-group input:focus,
+        .input-group textarea:focus {
+            outline: none;
+            border-color: #3b82f6;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🧪 API Tester - Sistem Klinik</h1>
+        
+        <!-- Pasien API -->
+        <div class="card">
+            <h2>📋 Pasien API</h2>
+            <div class="btn-group">
+                <button class="btn-primary" onclick="testGetPasien()">GET /pasien</button>
+                <button class="btn-success" onclick="testPostPasien()">POST /pasien</button>
+            </div>
+            <div id="response-pasien" class="response">Response akan muncul di sini...</div>
+        </div>
+        
+        <!-- Dokter API -->
+        <div class="card">
+            <h2>👨‍⚕️ Dokter API</h2>
+            <div class="btn-group">
+                <button class="btn-primary" onclick="testGetDokter()">GET /dokter</button>
+            </div>
+            <div id="response-dokter" class="response">Response akan muncul di sini...</div>
+        </div>
+        
+        <!-- Kunjungan API -->
+        <div class="card">
+            <h2>🏥 Kunjungan API</h2>
+            <div class="btn-group">
+                <button class="btn-primary" onclick="testGetKunjungan()">GET /kunjungan</button>
+                <button class="btn-success" onclick="testPostKunjungan()">POST /kunjungan</button>
+                <button class="btn-warning" onclick="testPutKunjungan()">PUT /kunjungan/:id</button>
+                <button class="btn-danger" onclick="testDeleteKunjungan()">DELETE /kunjungan/:id</button>
+            </div>
+            
+            <div class="input-group">
+                <label>ID Kunjungan (untuk PUT/DELETE):</label>
+                <input type="number" id="kunjungan-id" placeholder="Masukkan ID kunjungan" value="1">
+            </div>
+            
+            <div id="response-kunjungan" class="response">Response akan muncul di sini...</div>
+        </div>
+        
+        <!-- Custom Request -->
+        <div class="card">
+            <h2>🔧 Custom Request</h2>
+            <div class="input-group">
+                <label>Endpoint URL:</label>
+                <input type="text" id="custom-url" placeholder="http://localhost/rawat/api/pasien.php" value="http://localhost/rawat/api/pasien.php">
+            </div>
+            <div class="input-group">
+                <label>Method:</label>
+                <select id="custom-method" style="width: 100%; padding: 10px; border: 2px solid #e5e7eb; border-radius: 6px;">
+                    <option value="GET">GET</option>
+                    <option value="POST">POST</option>
+                    <option value="PUT">PUT</option>
+                    <option value="DELETE">DELETE</option>
+                </select>
+            </div>
+            <div class="input-group">
+                <label>Request Body (JSON):</label>
+                <textarea id="custom-body" placeholder='{"key": "value"}'></textarea>
+            </div>
+            <button class="btn-primary" onclick="testCustomRequest()">Send Request</button>
+            <div id="response-custom" class="response" style="margin-top: 16px;">Response akan muncul di sini...</div>
+        </div>
+    </div>
+    
+    <script>
+        const API_BASE = 'http://localhost/rawat/api/';
+        
+        async function makeRequest(endpoint, method = 'GET', body = null, responseId) {
+            const responseEl = document.getElementById(responseId);
+            responseEl.innerHTML = '<span class="loading">⏳ Loading...</span>';
+            
+            try {
+                const options = {
+                    method: method,
+                    headers: {
+                        'Content-Type': 'application/json'
+                    }
+                };
+                
+                if (body && (method === 'POST' || method === 'PUT')) {
+                    options.body = JSON.stringify(body);
+                }
+                
+                const response = await fetch(API_BASE + endpoint, options);
+                const data = await response.json();
+                
+                responseEl.innerHTML = `<strong>Status: ${response.status} ${response.statusText}</strong>\n\n${JSON.stringify(data, null, 2)}`;
+            } catch (error) {
+                responseEl.innerHTML = `<span class="error">❌ Error: ${error.message}</span>`;
+            }
+        }
+        
+        // Pasien Tests
+        function testGetPasien() {
+            makeRequest('pasien.php', 'GET', null, 'response-pasien');
+        }
+        
+        function testPostPasien() {
+            const data = {
+                nama_pasien: 'Test User ' + Date.now(),
+                no_ktp: '1234567890' + Math.floor(Math.random() * 1000000),
+                jenis_kelamin: 'Laki-laki',
+                tanggal_lahir: '1990-01-01',
+                no_telp: '081234567890',
+                alamat: 'Jl. Test No. 123'
+            };
+            makeRequest('pasien.php', 'POST', data, 'response-pasien');
+        }
+        
+        // Dokter Tests
+        function testGetDokter() {
+            makeRequest('dokter.php', 'GET', null, 'response-dokter');
+        }
+        
+        // Kunjungan Tests
+        function testGetKunjungan() {
+            makeRequest('kunjungan.php', 'GET', null, 'response-kunjungan');
+        }
+        
+        function testPostKunjungan() {
+            const data = {
+                id_pasien: 1,
+                id_dokter: 1,
+                tanggal_kunjungan: new Date().toISOString().split('T')[0],
+                keluhan: 'Test keluhan dari API tester',
+                diagnosa: 'Test diagnosa',
+                biaya: 150000
+            };
+            makeRequest('kunjungan.php', 'POST', data, 'response-kunjungan');
+        }
+        
+        function testPutKunjungan() {
+            const id = document.getElementById('kunjungan-id').value;
+            const data = {
+                diagnosa: 'Updated diagnosa via API tester',
+                biaya: 200000
+            };
+            makeRequest('kunjungan.php?id=' + id, 'PUT', data, 'response-kunjungan');
+        }
+        
+        function testDeleteKunjungan() {
+            const id = document.getElementById('kunjungan-id').value;
+            if (confirm('Hapus kunjungan dengan ID ' + id + '?')) {
+                makeRequest('kunjungan.php?id=' + id, 'DELETE', null, 'response-kunjungan');
+            }
+        }
+        
+        // Custom Request
+        async function testCustomRequest() {
+            const url = document.getElementById('custom-url').value;
+            const method = document.getElementById('custom-method').value;
+            const bodyText = document.getElementById('custom-body').value;
+            const responseEl = document.getElementById('response-custom');
+            
+            responseEl.innerHTML = '<span class="loading">⏳ Loading...</span>';
+            
+            try {
+                const options = {
+                    method: method,
+                    headers: {
+                        'Content-Type': 'application/json'
+                    }
+                };
+                
+                if (bodyText && (method === 'POST' || method === 'PUT')) {
+                    options.body = bodyText;
+                }
+                
+                const response = await fetch(url, options);
+                const data = await response.json();
+                
+                responseEl.innerHTML = `<strong>Status: ${response.status} ${response.statusText}</strong>\n\n${JSON.stringify(data, null, 2)}`;
+            } catch (error) {
+                responseEl.innerHTML = `<span class="error">❌ Error: ${error.message}</span>`;
+            }
+        }
+    </script>
+</body>
+</html>
